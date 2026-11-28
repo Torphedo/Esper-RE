@@ -131,3 +131,15 @@ u32 alr_texture_calc_size(texture_entry entry) {
     assert(totalBytes <= UINT32_MAX && "This function can't handle textures bigger than 4GiB!");
     return (u32)totalBytes;
 }
+
+idxbuf_joint_palette* get_idxbuf_palette(const void* data, u32 headerOffset) {
+    const idxbuf_header* header = (const void*)((uintptr_t)data + headerOffset);
+
+    const u32 idxbuf_size = sizeof(*header) + sizeof(*header->indices) * header->num_indices;
+    uintptr_t pos = headerOffset + idxbuf_size;
+    if (pos % 4 != 0) {
+        pos = ALIGN_UP(pos, 4);
+    }
+
+    return (idxbuf_joint_palette*)((uintptr_t)data + pos);
+}

@@ -390,8 +390,8 @@ static const vertex_format_t alr_vert_formats[ALR_MAX_FORMAT] = {
                 .exists = true,
             }, // Bone indices
             {
-                .type = DATA_TYPE_U16,
-                .offset = 16,
+                .type = DATA_TYPE_U8,
+                .offset = 17,
                 .components = 2,
                 .exists = true,
             }, // Weights
@@ -665,6 +665,14 @@ typedef struct {
     u16 indices[];
 }idxbuf_header;
 static_assert(sizeof(idxbuf_header) == 0x68, "Wrong index buffer header size!");
+
+typedef struct {
+    u32 pad;
+    u32 count;
+    u8 joint_ids[];
+}idxbuf_joint_palette;
+
+idxbuf_joint_palette* get_idxbuf_palette(const void* data, u32 headerOffset);
 
 // Material (0x1) chunk
 // =============================================================================

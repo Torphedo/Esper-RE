@@ -163,7 +163,7 @@ void alr::mesh::render(texture_manager& tex_manager, alr::file& alr, render_cont
         const idxbuf_header* header = (idxbuf_header*) (alr.data + idxbuf.idx_chunk_offset);
         const u32 idxbuf_size = sizeof(*header) + sizeof(*header->indices) * header->num_indices;
 
-        const auto* pal = (idxbuf_joint_palette*)((uintptr_t)header + idxbuf_size);
+        const auto* pal = get_idxbuf_palette(alr.data, idxbuf.idx_chunk_offset);
 
         const mat4s xform = instance.transform(header->transform_idx);
         mat4s pvm = glms_mul(cam_xform, xform);
@@ -232,15 +232,17 @@ void alr::mesh::render(texture_manager& tex_manager, alr::file& alr, render_cont
         scope_timer glTimer("renderDoOpenGLCommands", true);
         if (ctx.render_skinning && material.vertbuf_format == ALR_VERTFMT_SWBOS) {
             ctx.set_shader(ctx.skinned_shader);
-            glUniformMatrix4fv(ctx.uniform_skin_xforms, instance.skin_pose.size(), GL_FALSE, (float*)instance.skin_pose.data());
-            std::vector<int> jointIndices;
-            jointIndices.reserve(pal->count);
-            for (u32 i = 0; i < pal->count; i++) {
-                jointIndices.push_back(pal->joint_ids[i]);
+
+            mat4s paletteJoints[64] = {};
+            for (u32 i = 0; i < MIN(pal->count, ARRAY_SIZE(paletteJoints)); i++) {
+                const u8 idx = pal->joint_ids[i];
+                if (idx < instance.skin_pose.size()) {
+                    paletteJoints[i] = instance.skin_pose[idx];
+                }
             }
 
-            const int* data = jointIndices.data();
-            glUniform1iv(ctx.uniform_skin_palette, pal->count, data);
+            const float* data = (float*)paletteJoints;
+            glUniformMatrix4fv(ctx.uniform_skin_xforms, pal->count, GL_FALSE, data);
             pvm = cam_xform;
 
         } else if (useAdditive) {
@@ -418,7 +420,11 @@ mat4s alr::mesh_instance::transform(u32 joint_idx) const noexcept {
         mat4s pos_xform = glms_translate(GLMS_MAT4_IDENTITY_INIT, *pos);
         return glms_mat4_mul(pos_xform, rot_xform);
     }
-    return anim_pose[joint_idx];
+
+    if (joint_idx < anim_pose.size()) {
+        return anim_pose[joint_idx];
+    }
+    return glms_mat4_identity();
 }
 
 void alr::mesh_instance::update_animation(const alr::file& alr, u32 anim_id, float delta_time) noexcept {
