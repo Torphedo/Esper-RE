@@ -42,6 +42,7 @@ struct render_context : gui_layer {
 
     // Skinning matrix array
     gl_obj uniform_skin_xforms = 0;
+    gl_obj uniform_skin_palette = 0;
 
     // Projection-view-model transform matrix
     gl_obj uniform_pvm = 0;
@@ -68,7 +69,7 @@ struct render_context : gui_layer {
     bool backface_cull = true;
 
     bool render_texcoords = false;
-    bool render_skinning = false;
+    bool render_skinning = true;
 
     // Set up a custom framebuffer.
     // Check the [initialized] member to see if it succeeded.

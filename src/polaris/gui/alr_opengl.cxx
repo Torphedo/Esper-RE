@@ -161,8 +161,12 @@ void alr::mesh::render(texture_manager& tex_manager, alr::file& alr, render_cont
 
     for (const index_buffer& idxbuf : idxbufs) {
         const idxbuf_header* header = (idxbuf_header*) (alr.data + idxbuf.idx_chunk_offset);
+        const u32 idxbuf_size = sizeof(*header) + sizeof(*header->indices) * header->num_indices;
+
+        const auto* pal = (idxbuf_joint_palette*)((uintptr_t)header + idxbuf_size);
+
         const mat4s xform = instance.transform(header->transform_idx);
-        const mat4s pvm = glms_mul(cam_xform, xform);
+        mat4s pvm = glms_mul(cam_xform, xform);
         if (!box_in_frustum(pvm, header->bounds.aabb_min, header->bounds.aabb_max)) {
             continue;
         }
@@ -229,6 +233,16 @@ void alr::mesh::render(texture_manager& tex_manager, alr::file& alr, render_cont
         if (ctx.render_skinning && material.vertbuf_format == ALR_VERTFMT_SWBOS) {
             ctx.set_shader(ctx.skinned_shader);
             glUniformMatrix4fv(ctx.uniform_skin_xforms, instance.skin_pose.size(), GL_FALSE, (float*)instance.skin_pose.data());
+            std::vector<int> jointIndices;
+            jointIndices.reserve(pal->count);
+            for (u32 i = 0; i < pal->count; i++) {
+                jointIndices.push_back(pal->joint_ids[i]);
+            }
+
+            const int* data = jointIndices.data();
+            glUniform1iv(ctx.uniform_skin_palette, pal->count, data);
+            pvm = cam_xform;
+
         } else if (useAdditive) {
             ctx.set_shader(ctx.vkblink_shader);
         } else {
@@ -428,9 +442,6 @@ void alr::mesh_instance::update_skinning(const alr::file& alr, u32 anim_id, floa
         return;
     }
     skin_pose.clear();
-    for (const auto& m : mesh.bind_pose) {
-        skin_pose.emplace_back(m);
-    }
 
     // The skinning matrix transforms a vertex from the bind pose to the
     // animated pose. The animation pose transform goes from the origin to the

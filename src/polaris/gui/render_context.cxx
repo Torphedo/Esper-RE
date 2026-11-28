@@ -84,6 +84,7 @@ void render_context::set_shader(gl_obj shader, bool force) noexcept {
 
     glUseProgram(active_shader);
     uniform_skin_xforms = glGetUniformLocation(active_shader, "skin_xforms");
+    uniform_skin_palette = glGetUniformLocation(active_shader, "skin_palette");
     uniform_pvm = glGetUniformLocation(active_shader, "pvm");
     uniform_uv_divisor = glGetUniformLocation(active_shader, "uv_divisor");
     uniform_cam_dir = glGetUniformLocation(active_shader, "cam_dir");
