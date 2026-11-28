@@ -111,7 +111,7 @@ void render_context::update(GLFWwindow* window) noexcept {
         return;
     }
     const double delta_time = ImGui::GetIO().DeltaTime;
-    anim_frame += (delta_time / FRAMETIME_24FPS);
+    anim_frame += (delta_time / ANIMATION_FRAMETIME);
 
     visible = ImGui::Begin("Viewport");
     const float padding = ImGui::GetStyle().FramePadding.x * 2;

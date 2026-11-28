@@ -591,7 +591,7 @@ typedef struct {
 static_assert(sizeof(anim_header) == 0x20, "Wrong animation header size!");
 
 // Time per animation frame in seconds
-static const double FRAMETIME_24FPS = 1.0 / 24.0;
+static const double ANIMATION_FRAMETIME = 1.0 / 30.0;
 
 // Skeleton (0x3) chunk
 // =============================================================================

@@ -435,7 +435,7 @@ void alr::mesh_instance::update_animation(const alr::file& alr, u32 anim_id, flo
     }
     anim_pose.resize(skel->joint_count);
 
-    anim_frame += delta_time / FRAMETIME_24FPS;
+    anim_frame += delta_time / ANIMATION_FRAMETIME;
     for (u32 i{}; i < skel->joint_count; i++) {
         anim_pose[i] = alr.joint_final_xform(skel, anim_id, i, anim_frame);
     }
