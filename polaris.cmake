@@ -81,5 +81,5 @@ add_executable(polaris
     ${glsl_headers}
 )
 
-target_link_libraries(polaris PRIVATE pd_common bobtail coregui imgui nfd ma_trackerFormats)
+target_link_libraries(polaris PRIVATE pd_core_io bobtail coregui imgui nfd ma_trackerFormats)
 target_include_directories(polaris PRIVATE ${Esper-RE_SOURCE_DIR}/src/polaris)

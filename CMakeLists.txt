@@ -22,6 +22,7 @@ set(CMAKE_C_STANDARD 11)
 # Polaris needs a ton of extra dependencies
 include_directories(
     lib
+    lib/pdCoreIO/src
     lib/glad/include
     lib/cglm/include
     lib/imgui
@@ -52,9 +53,7 @@ add_library(ma_trackerFormats STATIC
 target_link_libraries(ma_trackerFormats PUBLIC miniaudio ibxm IT2)
 target_include_directories(miniaudio PUBLIC lib/ma_trackerFormats lib/ma_trackerFormats/lib/it2play)
 
-add_library(pd_common STATIC
-    src/formats/pd_common.c
-)
+add_subdirectory(lib/pdCoreIO)
 
 add_executable(betaRip
     src/polaris/alr/alr_file.cxx
@@ -62,7 +61,7 @@ add_executable(betaRip
     src/polaris/util/scope_timer.cxx
     src/betaRip/main.cxx
 )
-target_link_libraries(betaRip PUBLIC pd_common bobtail)
+target_link_libraries(betaRip PUBLIC pd_core_io bobtail)
 target_include_directories(betaRip PUBLIC src/polaris)
 
 # Build Polaris
@@ -80,7 +79,7 @@ add_executable(ddsx src/ddsx/main.cxx)
 
 # Link everything to the common library
 target_link_libraries(deck_reader PRIVATE bobtail)
-target_link_libraries(ssb PRIVATE pd_common bobtail ${MATH_LIB})
+target_link_libraries(ssb PRIVATE pd_core_io bobtail ${MATH_LIB})
 target_link_libraries(ddsx PRIVATE bobtail ${MATH_LIB})
 # Polaris handles its own linking
 

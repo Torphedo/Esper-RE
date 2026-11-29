@@ -25,3 +25,6 @@
 [submodule "lib/cgltf"]
 	path = lib/cgltf
 	url = https://github.com/jkuhlmann/cgltf
+[submodule "lib/pdCoreIO"]
+	path = lib/pdCoreIO
+	url = https://github.com/Torphedo/pdCoreIO
